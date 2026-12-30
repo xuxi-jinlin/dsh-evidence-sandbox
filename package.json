@@ -1,0 +1,54 @@
+{
+  "name": "dsh-code-sandbox",
+  "version": "0.1.0",
+  "description": "Isolated Windows AppContainer code execution and verification tools for DeepSeek Harness (Python, Node.js, restricted shell)",
+  "homepage": "https://github.com/xuxi-jinlin/dsh-evidence-sandbox#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xuxi-jinlin/dsh-evidence-sandbox.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xuxi-jinlin/dsh-evidence-sandbox/issues"
+  },
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "src/",
+    "cordis.patch.yml",
+    "README.md",
+    "docs/",
+    "presets/",
+    "examples/",
+    "SECURITY.md",
+    "LICENSE",
+    "tests/",
+    "scripts/"
+  ],
+  "scripts": {
+    "test": "node --test tests/plugin.test.mjs tests/sandbox.test.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "shell:diagnose": "node scripts/shell-diag.mjs"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "sandbox",
+    "appcontainer",
+    "code-execution"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

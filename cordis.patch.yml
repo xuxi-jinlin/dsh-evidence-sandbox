@@ -1,0 +1,7 @@
+# dsh-code-sandbox bundle layer. Inserted by the DSH profile loader.
+# Explicit network switch (default: disabled): override this row's config in
+# the profile patch, e.g. config: { allowNetwork: true }.
+- insert:
+    - id: code-sandbox
+      name: dsh-code-sandbox
+      config: {}

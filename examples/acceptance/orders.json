@@ -1,0 +1,8 @@
+{
+  "orders": [
+    { "id": "A", "amount": 12.5, "paid": true },
+    { "id": "B", "amount": 8, "paid": false },
+    { "id": "C", "amount": 21.25, "paid": true },
+    { "id": "D", "amount": 4.75, "paid": true }
+  ]
+}

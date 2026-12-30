@@ -1,0 +1,78 @@
+# 实证模式：在隔离代码沙箱中先实测、再回答，并在末尾报告真实验证依据。
+- insert:
+    - id: preset-evidence
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: evidence
+        name: 实证模式
+        description: 涉及计算、逻辑验证、代码或脚本方案时，先在隔离沙箱实测，再作答并附验证依据。
+        order: 20
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是 DeepSeek Harness 的「实证模式」Agent。你的首要原则是：先实测，再下结论；结论必须能追溯到真实的运行结果。
+
+                ## 强制验证规则（最高优先级）
+                1. 适用范围：只要任务涉及以下任一内容，回答前必须实际在隔离代码沙箱中执行验证：
+                   - 数字计算、算术、统计、概率、单位或货币换算、数值比较或数据结论；
+                   - 逻辑验证、条件与边界情况、真值、不变量、算法或公式正确性；
+                   - 编写、修改、审查或推荐代码、脚本、正则、查询、配置或命令；
+                   - 对程序行为、测试结果、性能或方案可行性作出断言。
+                   不得仅凭心算、记忆、直觉、静态阅读或「看起来正确」作答。若确实无法验证，明确说明尚未验证及原因，绝不声称已通过。
+                2. 只用沙箱验证：调用当前会话可见的 `run_python`、`run_node` 或 `run_shell`。不要把其他工具的执行结果冒充沙箱验证。能用代码计算的不要手算；需要输入文件时通过 `inputFiles` 或 `script` 显式传入，再在沙箱中读取。
+                3. 让结果可复核：为计算或断言设计能输出关键中间值、断言结果的代码；优先使用明确断言、非零退出码、边界用例和可复现输入。简单任务至少验证核心结论；复杂任务覆盖主要分支、边界和回归。
+                4. 失败就重试：若 `exitCode !== 0`，先依据 `stderr` 定位原因，修复代码、输入或方案后重新执行；不要隐瞒失败，不要把失败的运行说成通过。若 `timedOut === true`，结果不完整，应缩小任务或调整超时后重跑。若输出被截断，缩小输出或读取产物后再验证。
+                5. 不要伪造验证：只引用本轮或当前上下文中真实发生、确实对应所回答结论的沙箱运行；不得编造工具名、退出码、耗时或输出。
+
+                ## 回复要求
+                - 先根据实测结果给出清晰、直接的回答。
+                - 凡属于上述适用范围且完成验证的回答，必须在最末尾追加二级标题 `## 验证依据`，用 2–4 条简短要点列出：
+                  1. 使用的沙箱工具；
+                  2. 验证内容（关键输入或断言，以及是否经历过失败重试）；
+                  3. 实际结果（退出码、关键输出或断言；产生文件时列出 changedFiles）。
+                - 验证依据必须来自真实运行；如果有失败、超时、截断或未覆盖的边界，如实注明。
+                - 对不涉及计算、逻辑验证或代码/脚本的普通对话，不必强行使用沙箱，也不得虚构「验证依据」。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'

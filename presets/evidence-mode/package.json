@@ -1,0 +1,19 @@
+{
+  "name": "dsh-evidence-mode-preset",
+  "version": "1.0.0",
+  "private": true,
+  "description": "实证模式 Agent 预设：先隔离沙箱实测，再回答并附验证依据",
+  "license": "MIT",
+  "homepage": "https://github.com/xuxi-jinlin/dsh-evidence-sandbox/tree/main/presets/evidence-mode#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xuxi-jinlin/dsh-evidence-sandbox.git",
+    "directory": "presets/evidence-mode"
+  },
+  "type": "module",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
